@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derya'nın Köşesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+[data-theme="light"] {
+  --cream: #faf7f2; --warm-white: #fff9f4;
+  --blush: #e8c4b8; --rose: #c97d6e; --deep-rose: #9e5a4e; --terracotta: #b5614f;
+  --sage: #8fa68a; --ink: #2c2420; --ink-light: #5c4a44;
+  --border: #e8ddd8; --shadow: rgba(44,36,32,0.08);
+  --nav-bg: rgba(250,247,242,0.94); --card-bg: #fff9f4;
+  --input-bg: #faf7f2; --overlay: rgba(44,36,32,0.5);
+}
+[data-theme="dark"] {
+  --cream: #1a1210; --warm-white: #221815;
+  --blush: #5a3028; --rose: #c97d6e; --deep-rose: #d9957a; --terracotta: #c47860;
+  --sage: #6a8a6a; --ink: #f0e8e3; --ink-light: #c4a89a;
+  --border: #3a2820; --shadow: rgba(0,0,0,0.25);
+  --nav-bg: rgba(26,18,16,0.96); --card-bg: #221815;
+  --input-bg: #1a1210; --overlay: rgba(0,0,0,0.7);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family:'Jost',sans-serif;
+  background:var(--cream); color:var(--ink);
+  min-height:100vh;
+  transition: background 0.35s, color 0.35s;
+}
+
+/* ===== CUSTOM CURSOR ===== */
+*, *::before, *::after { cursor: none !important; }
+#cursor {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--rose); position:fixed; z-index:9999;
+  pointer-events:none; transform:translate(-50%,-50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] #cursor { mix-blend-mode: screen; }
+#cursor.big { width:32px; height:32px; opacity:0.4; }
+
+/* ===== NAV ===== */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:var(--nav-bg); backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 2.5rem; display:flex; align-items:center; justify-content:space-between; height:68px;
+  transition: background 0.35s, border-color 0.35s;
+}
+.nav-logo { display:flex; align-items:center; text-decoration:none; }
+.nav-logo svg { width:155px; height:42px; }
+.nav-links { display:flex; gap:2rem; list-style:none; }
+.nav-links a {
+  text-decoration:none; font-size:0.77rem; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--ink-light); font-weight:500; transition:color 0.2s;
+}
+.nav-links a:hover, .nav-links a.active { color:var(--terracotta); }
+.nav-right { display:flex; align-items:center; gap:0.75rem; }
+.nav-admin-btn {
+  background:none; border:1px solid var(--rose); color:var(--rose);
+  padding:0.35rem 1rem; font-family:'Jost',sans-serif; font-size:0.72rem;
+  letter-spacing:0.1em; text-transform:uppercase; transition:all 0.2s; border-radius:2px;
+}
+.nav-admin-btn:hover { background:var(--rose); color:white; }
+.theme-btn {
+  background:none; border:1px solid var(--border); color:var(--ink-light);
+  width:34px; height:34px; border-radius:50%; font-size:1rem;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.theme-btn:hover { border-color:var(--rose); color:var(--rose); }
+.hamburger {
+  display:none; flex-direction:column; gap:5px; background:none; border:none;
+  padding:4px;
+}
+.hamburger span { width:22px; height:1.5px; background:var(--ink-light); transition:all 0.3s; display:block; }
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu {
+  display:none; position:fixed; top:68px; left:0; right:0; z-index:99;
+  background:var(--nav-bg); backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:1.5rem 2.5rem; flex-direction:column; gap:1.25rem;
+}
+.mobile-menu.open { display:flex; }
+.mobile-menu a {
+  text-decoration:none; font-size:0.85rem; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--ink-light); font-weight:500;
+}
+.mobile-menu a.active, .mobile-menu a:hover { color:var(--terracotta); }
+
+/* ===== SEARCH BAR ===== */
+.search-bar-wrap {
+  max-width:560px; margin:0 auto 3rem; position:relative;
+}
+.search-bar {
+  width:100%; background:var(--card-bg);
+  border:1px solid var(--border); border-radius:40px;
+  padding:0.7rem 1.25rem 0.7rem 3rem;
+  font-family:'Jost',sans-serif; font-size:0.9rem; color:var(--ink);
+  outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+}
+.search-bar:focus { border-color:var(--rose); box-shadow:0 0 0 3px rgba(201,125,110,0.1); }
+.search-icon {
+  position:absolute; left:1.1rem; top:50%; transform:translateY(-50%);
+  color:var(--ink-light); font-size:1rem; pointer-events:none;
+}
+
+/* ===== TAG FILTER ===== */
+.tag-filter { display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-bottom:2.5rem; }
+.tag-btn {
+  background:none; border:1px solid var(--border); color:var(--ink-light);
+  padding:0.3rem 0.9rem; font-family:'Jost',sans-serif; font-size:0.7rem;
+  letter-spacing:0.1em; text-transform:uppercase; border-radius:20px; transition:all 0.2s;
+}
+.tag-btn:hover, .tag-btn.active { background:var(--rose); border-color:var(--rose); color:white; }
+
+/* ===== HERO ===== */
+.hero-deco { position:absolute; font-family:'Cormorant Garamond',serif; font-size:16rem; font-weight:300; color:rgba(201,125,110,0.06); line-height:1; pointer-events:none; font-style:italic; }
+.hero-deco.left { left:-4rem; bottom:5rem; }
+.hero-deco.right { right:-2rem; top:5rem; }
+.hero-content { text-align:center; position:relative; z-index:1; max-width:680px; padding:2rem; }
+.hero-eyebrow { font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:1.5rem; opacity:0; animation:fadeUp 0.8s 0.2s forwards; }
+.hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(3.5rem,8vw,6rem); font-weight:300; font-style:italic; color:var(--ink); line-height:1.05; margin-bottom:1.5rem; opacity:0; animation:fadeUp 0.8s 0.4s forwards; }
+.hero-title span { color:var(--terracotta); }
+.hero-subtitle { font-size:0.95rem; color:var(--ink-light); line-height:1.8; font-weight:300; max-width:460px; margin:0 auto 1.5rem; opacity:0; animation:fadeUp 0.8s 0.6s forwards; }
+.hero-motto { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-style:italic; color:var(--rose); margin-bottom:2.5rem; opacity:0; animation:fadeUp 0.8s 0.75s forwards; }
+.hero-scroll { font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--rose); display:flex; align-items:center; gap:0.75rem; justify-content:center; background:none; border:none; font-family:'Jost',sans-serif; font-weight:500; opacity:0; animation:fadeUp 0.8s 0.9s forwards; }
+.hero-scroll::after { content:''; width:40px; height:1px; background:var(--rose); display:inline-block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== FEATURED ===== */
+.featured-wrap { max-width:900px; margin:0 auto 4rem; }
+.featured-label { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:1rem; }
+.featured-card {
+  background:var(--card-bg); border:1px solid var(--border); border-radius:6px;
+  overflow:hidden; display:grid; grid-template-columns:1fr 1fr;
+  transition:box-shadow 0.3s; cursor:pointer;
+}
+.featured-card:hover { box-shadow:0 12px 48px var(--shadow); }
+.featured-img { background:linear-gradient(135deg,var(--blush),var(--sage)); min-height:240px; display:flex; align-items:center; justify-content:center; font-size:4rem; }
+.featured-img img { width:100%; height:100%; object-fit:cover; display:block; }
+.featured-body { padding:2.5rem; display:flex; flex-direction:column; justify-content:center; }
+.featured-cat { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:0.75rem; }
+.featured-title { font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:300; font-style:italic; color:var(--ink); line-height:1.2; margin-bottom:1rem; }
+.featured-excerpt { font-size:0.88rem; color:var(--ink-light); line-height:1.7; font-weight:300; }
+.featured-date { margin-top:1.25rem; font-size:0.72rem; color:#aaa; }
+@media(max-width:640px){.featured-card{grid-template-columns:1fr}.featured-img{min-height:160px;}}
+
+/* ===== SECTIONS ===== */
+section { padding:6rem 2rem; display:none; }
+section.active { display:block; }
+.section-header { text-align:center; margin-bottom:3rem; }
+.section-eyebrow { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:0.75rem; }
+.section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,5vw,3.5rem); font-weight:300; font-style:italic; color:var(--ink); }
+.container { max-width:920px; margin:0 auto; }
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:2rem; }
+
+/* ===== CARDS ===== */
+.card { background:var(--card-bg); border:1px solid var(--border); border-radius:4px; overflow:hidden; transition:box-shadow 0.3s,transform 0.3s; position:relative; }
+.card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--rose); transform:scaleY(0); transform-origin:bottom; transition:transform 0.3s; }
+.card:hover { box-shadow:0 8px 32px var(--shadow); transform:translateY(-3px); }
+.card:hover::before { transform:scaleY(1); }
+.card-photo { width:100%; height:175px; object-fit:cover; display:block; }
+.card-inner { padding:1.75rem; }
+.card-category { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:0.75rem; }
+.card-title { font-family:'Cormorant Garamond',serif; font-size:1.45rem; font-weight:400; color:var(--ink); margin-bottom:0.6rem; line-height:1.3; }
+.card-excerpt { font-size:0.87rem; color:var(--ink-light); line-height:1.7; font-weight:300; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:1.1rem; }
+.card-date { font-size:0.72rem; color:#aaa; }
+.card-read { font-size:0.68rem; color:#bbb; }
+.card-likes { font-size:0.75rem; color:var(--ink-light); background:none; border:none; font-family:'Jost',sans-serif; display:flex; align-items:center; gap:0.3rem; transition:color 0.2s; }
+.card-likes.liked { color:var(--rose); }
+
+/* POEM CARD */
+.poem-card { background:var(--card-bg); border:1px solid var(--border); border-radius:4px; overflow:hidden; transition:box-shadow 0.3s,transform 0.3s; }
+.poem-card:hover { box-shadow:0 8px 32px var(--shadow); transform:translateY(-3px); }
+.poem-card-photo { width:100%; height:150px; object-fit:cover; display:block; }
+.poem-card-inner { padding:2rem; text-align:center; }
+.poem-title { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-style:italic; font-weight:300; color:var(--deep-rose); margin-bottom:1.25rem; }
+.poem-body { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:300; line-height:2.1; color:var(--ink); white-space:pre-line; }
+.poem-footer { display:flex; align-items:center; justify-content:space-between; margin-top:1.25rem; }
+.poem-date { font-size:0.7rem; color:#bbb; }
+
+/* TRAVEL CARD */
+.travel-card { background:var(--card-bg); border:1px solid var(--border); border-radius:4px; overflow:hidden; transition:box-shadow 0.3s,transform 0.3s; }
+.travel-card:hover { box-shadow:0 8px 32px var(--shadow); transform:translateY(-3px); }
+.travel-cover-img { width:100%; height:200px; object-fit:cover; display:block; }
+.travel-cover-placeholder { width:100%; height:200px; background:linear-gradient(135deg,var(--blush) 0%,var(--sage) 100%); display:flex; align-items:center; justify-content:center; font-size:3rem; }
+.travel-card-body { padding:1.75rem; }
+.travel-card-location { font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--sage); font-weight:500; margin-bottom:0.5rem; }
+.travel-card-title { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:400; color:var(--ink); margin-bottom:0.65rem; }
+.travel-card-text { font-size:0.85rem; color:var(--ink-light); line-height:1.7; font-weight:300; }
+.travel-card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:1rem; }
+.travel-card-date { font-size:0.7rem; color:#aaa; }
+
+/* READ TIME BADGE */
+.read-badge { font-size:0.65rem; color:#bbb; letter-spacing:0.05em; }
+
+/* ===== POST ===== */
+.post-view { max-width:720px; margin:0 auto; padding:2rem; }
+.post-back { font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--rose); margin-bottom:2.5rem; display:flex; align-items:center; gap:0.5rem; background:none; border:none; font-family:'Jost',sans-serif; font-weight:500; }
+.post-back:hover { color:var(--deep-rose); }
+.post-hero-img { width:100%; max-height:440px; object-fit:cover; border-radius:4px; margin-bottom:2.5rem; display:block; }
+.post-tags { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+.post-tag { font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; background:rgba(201,125,110,0.12); color:var(--rose); padding:0.2rem 0.65rem; border-radius:20px; font-weight:500; }
+.post-category { font-size:0.68rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:1rem; }
+.post-title { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,5vw,3rem); font-weight:300; font-style:italic; color:var(--ink); line-height:1.2; margin-bottom:1.25rem; }
+.post-meta { font-size:0.75rem; color:#aaa; margin-bottom:2.5rem; padding-bottom:2rem; border-bottom:1px solid var(--border); display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+.post-body { font-size:1.05rem; color:var(--ink-light); line-height:1.9; font-weight:300; white-space:pre-line; }
+.post-poem-body { font-family:'Cormorant Garamond',serif; font-size:1.25rem; color:var(--ink); line-height:2.3; font-weight:300; text-align:center; white-space:pre-line; }
+.post-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; margin-top:2.5rem; }
+.post-gallery img { width:100%; height:160px; object-fit:cover; border-radius:3px; transition:opacity 0.2s; }
+.post-gallery img:hover { opacity:0.82; }
+.post-likes-bar { display:flex; align-items:center; gap:1rem; margin-top:3rem; padding-top:2rem; border-top:1px solid var(--border); }
+.like-btn {
+  display:flex; align-items:center; gap:0.5rem; background:none;
+  border:1px solid var(--border); padding:0.5rem 1.25rem;
+  border-radius:30px; font-family:'Jost',sans-serif; font-size:0.82rem;
+  color:var(--ink-light); transition:all 0.2s;
+}
+.like-btn:hover, .like-btn.liked { background:rgba(201,125,110,0.1); border-color:var(--rose); color:var(--rose); }
+.like-btn .heart { font-size:1rem; }
+
+/* COMMENTS */
+.comments-section { margin-top:3rem; padding-top:2.5rem; border-top:1px solid var(--border); }
+.comments-title { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-style:italic; font-weight:300; color:var(--ink); margin-bottom:1.5rem; }
+.comment-form { margin-bottom:2rem; }
+.comment-form input, .comment-form textarea {
+  width:100%; background:var(--input-bg); border:1px solid var(--border);
+  border-radius:3px; padding:0.65rem 1rem; font-family:'Jost',sans-serif;
+  font-size:0.88rem; color:var(--ink); outline:none; transition:border-color 0.2s; margin-bottom:0.75rem;
+}
+.comment-form input:focus, .comment-form textarea:focus { border-color:var(--rose); }
+.comment-form textarea { min-height:90px; resize:vertical; }
+.comment-submit { background:var(--terracotta); color:white; border:none; padding:0.6rem 1.5rem; font-family:'Jost',sans-serif; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; font-weight:500; border-radius:2px; transition:background 0.2s; }
+.comment-submit:hover { background:var(--deep-rose); }
+.comment-list { display:flex; flex-direction:column; gap:1.25rem; }
+.comment-item { background:var(--card-bg); border:1px solid var(--border); border-radius:4px; padding:1.1rem 1.25rem; }
+.comment-author { font-size:0.78rem; font-weight:500; color:var(--ink); margin-bottom:0.4rem; }
+.comment-date { font-size:0.68rem; color:#bbb; margin-left:0.5rem; }
+.comment-text { font-size:0.9rem; color:var(--ink-light); line-height:1.7; }
+
+/* ===== ABOUT ===== */
+.about-wrapper { max-width:600px; margin:0 auto; text-align:center; }
+.about-avatar-wrap { width:130px; height:130px; border-radius:50%; margin:0 auto 2rem; overflow:hidden; border:3px solid var(--blush); position:relative; background:linear-gradient(135deg,var(--blush),var(--sage)); display:flex; align-items:center; justify-content:center; font-size:2.8rem; }
+.about-avatar-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.about-name { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; font-style:italic; color:var(--ink); margin-bottom:0.5rem; }
+.about-subtitle-el { font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--rose); font-weight:500; }
+.about-bio { font-size:1rem; color:var(--ink-light); line-height:1.9; font-weight:300; margin-top:1.5rem; }
+.about-links { display:flex; gap:0.75rem; justify-content:center; margin-top:2rem; flex-wrap:wrap; }
+.about-link { display:flex; align-items:center; gap:0.4rem; text-decoration:none; font-size:0.78rem; color:var(--ink-light); border:1px solid var(--border); padding:0.4rem 1rem; border-radius:20px; transition:all 0.2s; }
+.about-link:hover { border-color:var(--rose); color:var(--rose); }
+.about-favs { margin-top:3rem; text-align:left; border-top:1px solid var(--border); padding-top:2rem; }
+.about-favs h3 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-style:italic; font-weight:300; color:var(--ink); margin-bottom:1.25rem; text-align:center; }
+.favs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1rem; }
+.fav-item { background:var(--card-bg); border:1px solid var(--border); border-radius:4px; padding:1rem; text-align:center; }
+.fav-emoji { font-size:1.5rem; margin-bottom:0.4rem; }
+.fav-label { font-size:0.78rem; color:var(--ink-light); }
+
+/* ===== LIGHTBOX ===== */
+.lightbox { display:none; position:fixed; inset:0; z-index:500; background:rgba(10,6,5,0.95); align-items:center; justify-content:center; }
+.lightbox.open { display:flex; }
+.lightbox img { max-width:90vw; max-height:88vh; object-fit:contain; border-radius:3px; }
+.lightbox-close { position:absolute; top:1.5rem; right:2rem; background:none; border:none; color:white; font-size:2rem; line-height:1; }
+
+/* ===== ADMIN ===== */
+#admin-panel { display:none; position:fixed; inset:0; z-index:200; background:var(--overlay); backdrop-filter:blur(4px); overflow-y:auto; }
+#admin-panel.open { display:flex; align-items:flex-start; justify-content:center; padding:2rem; }
+.admin-modal { background:var(--card-bg); border-radius:6px; width:100%; max-width:840px; padding:0; box-shadow:0 24px 80px rgba(0,0,0,0.25); margin:auto; }
+.admin-header { padding:1.75rem 2rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.admin-header h2 { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:300; font-style:italic; color:var(--ink); }
+.admin-close { background:none; border:none; font-size:1.4rem; color:var(--ink-light); line-height:1; }
+.admin-body { padding:2rem; }
+.admin-tabs { display:flex; gap:0.5rem; margin-bottom:2rem; border-bottom:1px solid var(--border); padding-bottom:1rem; flex-wrap:wrap; }
+.admin-tab { background:none; border:none; font-family:'Jost',sans-serif; font-size:0.73rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:500; color:var(--ink-light); padding:0.4rem 0.9rem; border-radius:2px; transition:all 0.2s; }
+.admin-tab.active { background:var(--rose); color:white; }
+.admin-form { display:none; }
+.admin-form.active { display:block; }
+.form-group { margin-bottom:1.2rem; }
+.form-group label { display:block; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-light); font-weight:500; margin-bottom:0.5rem; }
+.form-group input, .form-group textarea, .form-group select {
+  width:100%; background:var(--input-bg); border:1px solid var(--border); border-radius:3px;
+  padding:0.7rem 1rem; font-family:'Jost',sans-serif; font-size:0.9rem; color:var(--ink);
+  outline:none; transition:border-color 0.2s;
+}
+.form-group input:focus, .form-group textarea:focus { border-color:var(--rose); }
+.form-group textarea { min-height:140px; resize:vertical; line-height:1.6; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.photo-zone { border:2px dashed var(--border); border-radius:4px; padding:1.25rem; text-align:center; position:relative; transition:border-color 0.2s,background 0.2s; }
+.photo-zone:hover { border-color:var(--rose); background:rgba(201,125,110,0.03); }
+.photo-zone input[type=file] { position:absolute; inset:0; opacity:0; width:100%; height:100%; }
+.photo-zone-icon { font-size:1.5rem; margin-bottom:0.3rem; pointer-events:none; }
+.photo-zone-label { font-size:0.78rem; color:var(--ink-light); pointer-events:none; }
+.previews { display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.75rem; }
+.preview-item { position:relative; width:76px; height:76px; }
+.preview-item img { width:100%; height:100%; object-fit:cover; border-radius:3px; border:1px solid var(--border); }
+.preview-remove { position:absolute; top:-6px; right:-6px; background:var(--rose); color:white; border:none; border-radius:50%; width:18px; height:18px; font-size:0.68rem; line-height:18px; text-align:center; }
+.form-submit { background:var(--terracotta); color:white; border:none; padding:0.75rem 2rem; font-family:'Jost',sans-serif; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:500; border-radius:2px; transition:background 0.2s; }
+.form-submit:hover { background:var(--deep-rose); }
+.admin-list { margin-top:2rem; }
+.admin-list h3 { font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-light); margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border); }
+.admin-item { display:flex; align-items:center; gap:0.5rem; padding:0.7rem 0; border-bottom:1px solid rgba(232,221,216,0.3); font-size:0.88rem; }
+.admin-item-title { font-weight:400; color:var(--ink); flex:1; }
+.admin-item-date { font-size:0.73rem; color:#bbb; flex-shrink:0; }
+.admin-item-del { background:none; border:none; color:var(--rose); font-size:1.1rem; line-height:1; flex-shrink:0; }
+
+/* ABOUT ADMIN */
+.about-admin-links { display:flex; flex-direction:column; gap:0.5rem; }
+.about-link-row { display:flex; gap:0.5rem; }
+.about-link-row input { flex:1; }
+.about-link-row select { width:120px; flex-shrink:0; }
+
+/* ===== FOOTER ===== */
+footer { text-align:center; padding:3rem 2rem; border-top:1px solid var(--border); font-size:0.75rem; color:#bbb; letter-spacing:0.08em; }
+footer span { color:var(--rose); }
+.footer-links { display:flex; gap:1.5rem; justify-content:center; margin-bottom:1rem; }
+.footer-links a { font-size:0.72rem; color:#bbb; text-decoration:none; letter-spacing:0.08em; transition:color 0.2s; }
+.footer-links a:hover { color:var(--rose); }
+
+/* ===== MISC ===== */
+.empty-state { text-align:center; padding:4rem 2rem; color:#bbb; font-size:0.9rem; }
+.empty-state .icon { font-size:2.5rem; margin-bottom:1rem; }
+.notif { position:fixed; bottom:2rem; right:2rem; z-index:999; background:var(--terracotta); color:white; padding:0.75rem 1.5rem; border-radius:3px; font-size:0.82rem; letter-spacing:0.05em; transform:translateY(100px); opacity:0; transition:all 0.3s; pointer-events:none; }
+.notif.show { transform:translateY(0); opacity:1; }
+.visitor-count { font-size:0.72rem; color:#bbb; margin-top:0.5rem; }
+
+/* ===== MOBILE — 480px ve altı ===== */
+@media(max-width:480px) {
+  #cursor { display:none; }
+  *, *::before, *::after { cursor: auto !important; }
+
+  /* Nav: 2 satır — üst: logo + butonlar / alt: linkler */
+  nav {
+    height:auto;
+    flex-direction:column;
+    align-items:stretch;
+    padding:0.5rem 0.75rem 0;
+  }
+  .nav-logo { margin-bottom:0.3rem; }
+  .nav-logo svg { width:100px; height:28px; }
+  .nav-right { position:absolute; top:0.65rem; right:0.75rem; gap:0.4rem; }
+  .hamburger { display:none !important; }
+  .nav-admin-btn { font-size:0.58rem; padding:0.25rem 0.6rem; letter-spacing:0.06em; }
+  .theme-btn { width:26px; height:26px; font-size:0.8rem; }
+  .nav-links {
+    display:flex !important;
+    justify-content:space-around;
+    gap:0;
+    border-top:1px solid var(--border);
+    padding:0.4rem 0 0.45rem;
+    width:100%;
+  }
+  .nav-links li { flex:1; text-align:center; }
+  .nav-links a { font-size:0.58rem; letter-spacing:0.04em; white-space:nowrap; }
+  .mobile-menu { display:none !important; }
+
+  /* Hero */
+  #section-home { padding-top:90px; min-height:100svh; }
+  .hero-deco { display:none; }
+  .hero-content { padding:1.25rem; }
+  .hero-title { font-size:2.8rem; margin-bottom:1rem; }
+  .hero-eyebrow { font-size:0.65rem; margin-bottom:1rem; }
+  .hero-subtitle { font-size:0.88rem; margin-bottom:1rem; }
+  .hero-motto { font-size:1rem; margin-bottom:1.75rem; }
+  .hero-scroll { font-size:0.65rem; }
+  .visitor-count { font-size:0.65rem; }
+
+  /* Sections */
+  section { padding:4rem 1rem; }
+  .section-title { font-size:1.9rem; }
+  .container { padding:0; }
+
+  /* Search */
+  .search-bar-wrap { margin-bottom:1.5rem; }
+  .search-bar { font-size:0.85rem; padding:0.6rem 1rem 0.6rem 2.5rem; }
+  .search-icon { left:0.8rem; font-size:0.85rem; }
+
+  /* Cards grid — tek sütun */
+  .cards-grid { grid-template-columns:1fr; gap:1.25rem; }
+
+  /* Writing card */
+  .card-photo { height:150px; }
+  .card-inner { padding:1.25rem; }
+  .card-title { font-size:1.25rem; }
+  .card-excerpt { font-size:0.82rem; -webkit-line-clamp:2; }
+
+  /* Poem card */
+  .poem-card-photo { height:130px; }
+  .poem-card-inner { padding:1.25rem; }
+  .poem-title { font-size:1.2rem; margin-bottom:1rem; }
+  .poem-body { font-size:0.95rem; line-height:1.9; }
+
+  /* Travel card */
+  .travel-cover-img, .travel-cover-placeholder { height:160px; }
+  .travel-card-body { padding:1.25rem; }
+  .travel-card-title { font-size:1.2rem; }
+  .travel-card-text { font-size:0.82rem; }
+
+  /* Featured */
+  .featured-card { grid-template-columns:1fr; }
+  .featured-img { min-height:160px; font-size:2.5rem; }
+  .featured-body { padding:1.5rem; }
+  .featured-title { font-size:1.4rem; }
+
+  /* Post view */
+  .post-view { padding:1rem; }
+  .post-title { font-size:1.6rem; }
+  .post-hero-img { max-height:220px; border-radius:3px; margin-bottom:1.5rem; }
+  .post-body { font-size:0.97rem; line-height:1.85; }
+  .post-poem-body { font-size:1.05rem; line-height:2; }
+  .post-gallery { grid-template-columns:repeat(2,1fr); gap:0.6rem; }
+  .post-gallery img { height:110px; }
+  .post-meta { flex-direction:column; gap:0.3rem; }
+
+  /* Comments */
+  .comments-section { margin-top:2rem; padding-top:1.5rem; }
+  .comments-title { font-size:1.2rem; margin-bottom:1rem; }
+  .comment-submit { width:100%; text-align:center; padding:0.65rem; }
+
+  /* About */
+  .about-wrapper { padding:0 0.25rem; }
+  .about-avatar-wrap { width:100px; height:100px; font-size:2.2rem; }
+  .about-name { font-size:1.9rem; }
+  .about-bio { font-size:0.9rem; }
+  .about-links { gap:0.5rem; }
+  .about-link { font-size:0.72rem; padding:0.35rem 0.75rem; }
+  .favs-grid { grid-template-columns:repeat(2,1fr); gap:0.75rem; }
+  .fav-item { padding:0.75rem; }
+
+  /* Admin modal */
+  #admin-panel { padding:0.75rem; }
+  .admin-modal { border-radius:4px; }
+  .admin-body { padding:1.25rem; }
+  .admin-header { padding:1.25rem; }
+  .admin-tabs { gap:0.3rem; }
+  .admin-tab { font-size:0.65rem; padding:0.35rem 0.6rem; }
+  .form-row { grid-template-columns:1fr; }
+  .form-group textarea { min-height:120px; }
+  .form-submit { width:100%; text-align:center; }
+  .admin-item { flex-wrap:wrap; gap:0.25rem; }
+  .admin-item-title { font-size:0.82rem; }
+
+  /* Notif */
+  .notif { left:1rem; right:1rem; bottom:1rem; text-align:center; }
+
+  /* Footer */
+  footer { padding:2rem 1rem; }
+  .footer-links { gap:1rem; flex-wrap:wrap; justify-content:center; }
+  .footer-links a { font-size:0.68rem; }
+
+  /* Tag filter */
+  .tag-filter { gap:0.35rem; }
+  .tag-btn { font-size:0.62rem; padding:0.25rem 0.7rem; }
+
+  /* Like bar */
+  .post-likes-bar { margin-top:2rem; padding-top:1.5rem; }
+  .like-btn { font-size:0.78rem; padding:0.45rem 1rem; }
+}
+
+/* ===== TABLET — 481px – 768px ===== */
+@media(min-width:481px) and (max-width:768px) {
+  #cursor { display:none; }
+  *, *::before, *::after { cursor:auto !important; }
+
+  nav { padding:0 1.25rem; height:64px; }
+  .nav-logo svg { width:120px; height:34px; }
+  .hamburger { display:none !important; }
+  .mobile-menu { display:none !important; }
+  .nav-links { display:flex !important; gap:1rem; }
+  .nav-links a { font-size:0.68rem; letter-spacing:0.08em; }
+  .nav-admin-btn { font-size:0.65rem; padding:0.3rem 0.75rem; }
+
+  #section-home { padding-top:64px; }
+  .hero-title { font-size:3.5rem; }
+  .hero-deco { display:none; }
+
+  section { padding:4.5rem 1.5rem; }
+  .cards-grid { grid-template-columns:repeat(2,1fr); gap:1.25rem; }
+  .featured-card { grid-template-columns:1fr; }
+  .featured-img { min-height:200px; }
+
+  .post-view { padding:1.5rem; }
+  .post-title { font-size:1.9rem; }
+  .post-gallery { grid-template-columns:repeat(2,1fr); }
+
+  .form-row { grid-template-columns:1fr; }
+  .admin-tabs { flex-wrap:wrap; }
+
+  .favs-grid { grid-template-columns:repeat(2,1fr); }
+  .about-links { flex-wrap:wrap; }
+}
+
+/* ===== GENIŞ TABLET — 769px – 1024px ===== */
+@media(min-width:769px) and (max-width:1024px) {
+  .nav-links { gap:1.25rem; }
+  .nav-links a { font-size:0.73rem; }
+  .cards-grid { grid-template-columns:repeat(2,1fr); }
+  section { padding:5rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#" onclick="showSection('home');closeMobile();return false;" id="mnav-home">Ana Sayfa</a>
+  <a href="#" onclick="showSection('poems');closeMobile();return false;" id="mnav-poems">Şiirler</a>
+  <a href="#" onclick="showSection('writings');closeMobile();return false;" id="mnav-writings">Yazılar</a>
+  <a href="#" onclick="showSection('travel');closeMobile();return false;" id="mnav-travel">Seyahat</a>
+  <a href="#" onclick="showSection('about');closeMobile();return false;" id="mnav-about">Hakkımda</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showSection('home');return false;">
+    <svg viewBox="0 0 200 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 32 Q11 21 18 27 Q13 34 7 32Z" fill="#c97d6e" opacity="0.5"/>
+      <path d="M11 29 Q17 19 23 25" stroke="#c97d6e" stroke-width="1.1" fill="none" opacity="0.65" stroke-linecap="round"/>
+      <path d="M15 22 Q19 14 25 20" stroke="#8fa68a" stroke-width="0.9" fill="none" opacity="0.55" stroke-linecap="round"/>
+      <path d="M9 36 Q15 32 22 36" stroke="#c97d6e" stroke-width="0.7" fill="none" opacity="0.4" stroke-linecap="round"/>
+      <ellipse cx="23" cy="19" rx="3.2" ry="5.5" fill="#8fa68a" opacity="0.4" transform="rotate(-28 23 19)"/>
+      <circle cx="17" cy="15" r="1.2" fill="#c97d6e" opacity="0.3"/>
+      <text x="30" y="37" font-family="'Cormorant Garamond',Georgia,serif" font-size="30" font-style="italic" font-weight="300" fill="#9e5a4e" letter-spacing="0.5">Derya</text>
+      <path d="M30 42 Q82 46 138 42" stroke="#c97d6e" stroke-width="0.7" fill="none" opacity="0.45" stroke-linecap="round"/>
+      <circle cx="143" cy="31" r="1.6" fill="#c97d6e" opacity="0.35"/>
+      <circle cx="149" cy="27" r="1" fill="#8fa68a" opacity="0.35"/>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('home');return false;" class="active" id="nav-home">Ana Sayfa</a></li>
+    <li><a href="#" onclick="showSection('poems');return false;" id="nav-poems">Şiirler</a></li>
+    <li><a href="#" onclick="showSection('writings');return false;" id="nav-writings">Yazılar</a></li>
+    <li><a href="#" onclick="showSection('travel');return false;" id="nav-travel">Seyahat</a></li>
+    <li><a href="#" onclick="showSection('about');return false;" id="nav-about">Hakkımda</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn" title="Gece/Gündüz modu">🌙</button>
+    <button class="nav-admin-btn" onclick="openAdmin()">✦ Panel</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="section-home" style="padding-top:68px;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 20%,rgba(232,196,184,0.35) 0%,transparent 60%),radial-gradient(ellipse 40% 60% at 10% 80%,rgba(143,166,138,0.15) 0%,transparent 50%);"></div>
+  <div class="hero-deco left">D</div>
+  <div class="hero-deco right">e</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Şiir · Düşünce · Yolculuk</div>
+    <h1 class="hero-title">Derya'nın<br><span>Köşesi</span></h1>
+    <p class="hero-subtitle">Kelimelerle örülen küçük bir dünya. Şiirler, izlenimler ve yolda bulunanlar.</p>
+    <p class="hero-motto" id="hero-motto-el">"Kelimeler, hafızanın en güzel evi."</p>
+    <button class="hero-scroll" onclick="showSection('poems')">Keşfet</button>
+    <p class="visitor-count" id="visitor-count-el"></p>
+  </div>
+</div>
+
+<!-- POEMS -->
+<section id="section-poems">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Şiirler</div>
+      <h2 class="section-title">Kelimelerden Dokumalar</h2>
+    </div>
+    <div class="search-bar-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-bar" type="text" placeholder="Şiir ara..." oninput="filterPoems(this.value)">
+    </div>
+    <div class="tag-filter" id="poem-tags"></div>
+    <div class="cards-grid" id="poems-grid"></div>
+  </div>
+</section>
+
+<!-- WRITINGS -->
+<section id="section-writings">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Yazılar</div>
+      <h2 class="section-title">Düşünceler &amp; İzlenimler</h2>
+    </div>
+    <div class="search-bar-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-bar" type="text" placeholder="Yazı ara..." oninput="filterWritings(this.value)">
+    </div>
+    <div class="tag-filter" id="writing-tags"></div>
+    <div class="cards-grid" id="writings-grid"></div>
+  </div>
+</section>
+
+<!-- TRAVEL -->
+<section id="section-travel">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">Seyahat</div>
+      <h2 class="section-title">Yolda Kalanlar</h2>
+    </div>
+    <div class="search-bar-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-bar" type="text" placeholder="Yer veya başlık ara..." oninput="filterTravel(this.value)">
+    </div>
+    <div class="cards-grid" id="travel-grid"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="section-about">
+  <div class="container">
+    <div class="about-wrapper">
+      <div class="about-avatar-wrap" id="about-avatar-wrap">🌸
+        <img id="about-avatar-img" src="" alt="" style="display:none;">
+      </div>
+      <div class="about-name" id="about-name">Derya</div>
+      <div class="about-subtitle-el" id="about-subtitle">Yazar · Gezgin · Şair</div>
+      <p class="about-bio" id="about-bio">Merhaba! Ben Derya. Kelimeler ve yollar arasında yaşarım. Bu köşede kaleme aldıklarımı, gezdiğim yerleri ve aklımdan geçenleri sizinle paylaşıyorum.</p>
+      <div class="about-links" id="about-links-el"></div>
+      <div class="about-favs" id="about-favs-section">
+        <h3>Favorilerim</h3>
+        <div class="favs-grid" id="favs-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POST -->
+<section id="section-post">
+  <div class="post-view">
+    <button class="post-back" onclick="goBack()">← Geri Dön</button>
+    <img id="post-hero-img" class="post-hero-img" src="" alt="" style="display:none;">
+    <div class="post-tags" id="post-tags-el"></div>
+    <div class="post-category" id="post-cat"></div>
+    <h1 class="post-title" id="post-title"></h1>
+    <div class="post-meta" id="post-meta"></div>
+    <div id="post-body"></div>
+    <div class="post-gallery" id="post-gallery"></div>
+    <div class="post-likes-bar">
+      <button class="like-btn" id="like-btn" onclick="toggleLike()">
+        <span class="heart">🤍</span> <span id="like-count">0</span> Beğeni
+      </button>
+    </div>
+    <div class="comments-section">
+      <div class="comments-title">Yorumlar</div>
+      <div class="comment-form">
+        <input type="text" id="comment-name" placeholder="İsminiz...">
+        <textarea id="comment-text" placeholder="Düşüncelerinizi yazın..."></textarea>
+        <button class="comment-submit" onclick="addComment()">Yorum Yap</button>
+      </div>
+      <div class="comment-list" id="comment-list"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-links">
+    <a href="#" onclick="showSection('poems');return false;">Şiirler</a>
+    <a href="#" onclick="showSection('writings');return false;">Yazılar</a>
+    <a href="#" onclick="showSection('travel');return false;">Seyahat</a>
+    <a href="#" onclick="showSection('about');return false;">Hakkımda</a>
+  </div>
+  <div>Sevgiyle yapıldı · <span>Derya'nın Köşesi</span> · 2025</div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLB()">
+  <button class="lightbox-close">×</button>
+  <img id="lightbox-img" src="" alt="" onclick="event.stopPropagation()">
+</div>
+
+<!-- ADMIN -->
+<div id="admin-panel">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <h2>✦ İçerik Paneli</h2>
+      <button class="admin-close" onclick="closeAdmin()">×</button>
+    </div>
+    <div class="admin-body">
+      <div id="admin-login">
+        <div class="form-group">
+          <label>Şifre</label>
+          <input type="password" id="admin-pass" placeholder="Şifreyi girin..." onkeydown="if(event.key==='Enter')checkPass()">
+        </div>
+        <button class="form-submit" onclick="checkPass()">Giriş Yap</button>
+      </div>
+      <div id="admin-content" style="display:none;">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchTab(event,'poem')">🌸 Şiir</button>
+          <button class="admin-tab" onclick="switchTab(event,'writing')">✍️ Yazı</button>
+          <button class="admin-tab" onclick="switchTab(event,'travel')">✈️ Seyahat</button>
+          <button class="admin-tab" onclick="switchTab(event,'about')">👤 Profil</button>
+          <button class="admin-tab" onclick="switchTab(event,'settings')">⚙️ Ayarlar</button>
+        </div>
+
+        <!-- ŞİİR -->
+        <div class="admin-form active" id="form-poem">
+          <div class="form-group"><label>Başlık</label><input type="text" id="poem-title" placeholder="Şiirin adı..."></div>
+          <div class="form-group"><label>Etiketler (virgülle ayır)</label><input type="text" id="poem-tags-input" placeholder="aşk, hüzün, doğa..."></div>
+          <div class="form-group">
+            <label>Fotoğraf (opsiyonel)</label>
+            <div class="photo-zone"><input type="file" accept="image/*" onchange="handleSingle(event,'poem')"><div class="photo-zone-icon">🖼</div><div class="photo-zone-label">Fotoğraf seç</div></div>
+            <div class="previews" id="poem-prev"></div>
+          </div>
+          <div class="form-group"><label>Şiir</label><textarea id="poem-body" placeholder="Her satır ayrı satıra..." style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;line-height:2;min-height:180px;"></textarea></div>
+          <button class="form-submit" onclick="addPoem()">Şiiri Ekle</button>
+          <div class="admin-list"><h3>Mevcut Şiirler</h3><div id="poem-list"></div></div>
+        </div>
+
+        <!-- YAZI -->
+        <div class="admin-form" id="form-writing">
+          <div class="form-group"><label>Başlık</label><input type="text" id="writing-title" placeholder="Yazının başlığı..."></div>
+          <div class="form-group"><label>Kısa Özet</label><input type="text" id="writing-excerpt" placeholder="Bir iki cümlelik özet..."></div>
+          <div class="form-group"><label>Etiketler (virgülle ayır)</label><input type="text" id="writing-tags-input" placeholder="deneme, anı, günlük..."></div>
+          <div class="form-group">
+            <label>Kapak Fotoğrafı</label>
+            <div class="photo-zone"><input type="file" accept="image/*" onchange="handleSingle(event,'wcov')"><div class="photo-zone-icon">🖼</div><div class="photo-zone-label">Kapak fotoğrafı seç</div></div>
+            <div class="previews" id="wcov-prev"></div>
+          </div>
+          <div class="form-group">
+            <label>Ek Fotoğraflar</label>
+            <div class="photo-zone"><input type="file" accept="image/*" multiple onchange="handleMulti(event,'wgal')"><div class="photo-zone-icon">📷</div><div class="photo-zone-label">Birden fazla seçilebilir</div></div>
+            <div class="previews" id="wgal-prev"></div>
+          </div>
+          <div class="form-group"><label>Yazı</label><textarea id="writing-body" placeholder="Yazını buraya yaz..."></textarea></div>
+          <button class="form-submit" onclick="addWriting()">Yazıyı Ekle</button>
+          <div class="admin-list"><h3>Mevcut Yazılar</h3><div id="writing-list"></div></div>
+        </div>
+
+        <!-- SEYAHAT -->
+        <div class="admin-form" id="form-travel">
+          <div class="form-row">
+            <div class="form-group"><label>Yer / Şehir</label><input type="text" id="travel-place" placeholder="İstanbul, Kapadokya..."></div>
+            <div class="form-group"><label>Emoji</label><input type="text" id="travel-emoji" placeholder="🏔️ 🌊 🏛️" maxlength="4"></div>
+          </div>
+          <div class="form-group"><label>Başlık</label><input type="text" id="travel-title" placeholder="O yere dair başlık..."></div>
+          <div class="form-group">
+            <label>Kapak Fotoğrafı</label>
+            <div class="photo-zone"><input type="file" accept="image/*" onchange="handleSingle(event,'tcov')"><div class="photo-zone-icon">🌄</div><div class="photo-zone-label">Kapak fotoğrafı seç</div></div>
+            <div class="previews" id="tcov-prev"></div>
+          </div>
+          <div class="form-group">
+            <label>Gezi Fotoğrafları</label>
+            <div class="photo-zone"><input type="file" accept="image/*" multiple onchange="handleMulti(event,'tgal')"><div class="photo-zone-icon">📷</div><div class="photo-zone-label">Birden fazla seçilebilir</div></div>
+            <div class="previews" id="tgal-prev"></div>
+          </div>
+          <div class="form-group"><label>Yazı</label><textarea id="travel-body" placeholder="O yeri anlat..."></textarea></div>
+          <button class="form-submit" onclick="addTravel()">Seyahat Yazısını Ekle</button>
+          <div class="admin-list"><h3>Mevcut Seyahat Yazıları</h3><div id="travel-list"></div></div>
+        </div>
+
+        <!-- PROFİL -->
+        <div class="admin-form" id="form-about">
+          <div class="form-group">
+            <label>Profil Fotoğrafı</label>
+            <div class="photo-zone"><input type="file" accept="image/*" onchange="handleSingle(event,'prof')"><div class="photo-zone-icon">👤</div><div class="photo-zone-label">Profil fotoğrafı seç</div></div>
+            <div class="previews" id="prof-prev"></div>
+          </div>
+          <div class="form-group"><label>İsim</label><input type="text" id="about-name-input" placeholder="Derya"></div>
+          <div class="form-group"><label>Alt Başlık</label><input type="text" id="about-subtitle-input" placeholder="Yazar · Gezgin · Şair"></div>
+          <div class="form-group"><label>Hakkımda Metni</label><textarea id="about-bio-input" placeholder="Kendinizi tanıtın..."></textarea></div>
+          <div class="form-group">
+            <label>Sosyal Medya Linkleri</label>
+            <div class="about-admin-links" id="social-links-admin"></div>
+            <button type="button" style="margin-top:0.5rem;background:none;border:1px dashed var(--border);color:var(--ink-light);padding:0.4rem 1rem;border-radius:3px;font-family:'Jost',sans-serif;font-size:0.78rem;" onclick="addSocialRow()">+ Link Ekle</button>
+          </div>
+          <div class="form-group">
+            <label>Favori Kitaplar / Şeyler (emoji · isim formatında, satır satır)</label>
+            <textarea id="favs-input" placeholder="📖 · Siddhartha&#10;🎵 · Melankoli&#10;☕ · Sabah kahvesi"></textarea>
+          </div>
+          <button class="form-submit" onclick="saveAbout()">Kaydet</button>
+        </div>
+
+        <!-- AYARLAR -->
+        <div class="admin-form" id="form-settings">
+          <div class="form-group"><label>Site Motto / Ana Sayfa Alıntısı</label><input type="text" id="settings-motto" placeholder="Kelimeler, hafızanın en güzel evi."></div>
+          <div class="form-group"><label>Öne Çıkan İçerik (ID numarası — boş bırakılabilir)</label><input type="text" id="settings-featured" placeholder="Otomatik (en son içerik)"></div>
+          <button class="form-submit" onclick="saveSettings()">Ayarları Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ===== CUSTOM CURSOR =====
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => { cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px'; });
+document.addEventListener('mouseover', e => { if(e.target.matches('a,button,.card,.poem-card,.travel-card,.featured-card')) cur.classList.add('big'); else cur.classList.remove('big'); });
+
+// ===== LOCAL STORAGE DATA =====
+const STORE_KEY = 'derya_blog_v2';
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return null;
+}
+
+function saveData() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+// ===== DEFAULT DATA =====
+const defaultData = {
+  poems:[
+    {id:1,title:"Kış Türküsü",body:"Camların buğusunda\nbir isim yazdım sana,\neridi sabah olmadan—\nbu kış da böyle geçti.",date:"15 Ocak 2025",photo:null,tags:["hüzün","mevsim"],likes:0,comments:[]},
+    {id:2,title:"Denize Dair",body:"Deniz beni çağırdığında\nneden gitmediğimi sormayın,\nbiliyorum zaten:\ndalga olmak korkunç\nve güzel.",date:"3 Mart 2025",photo:null,tags:["deniz","özgürlük"],likes:0,comments:[]},
+    {id:3,title:"Küçük Mutluluklar",body:"Sabah kahvesinin\nhâlâ sıcak olduğunu görmek.\nPencereden giren güneşin\ntam yerine düşmesi.\nBunlar yeter bazen—\nbunlar fazlasıyla yeter.",date:"20 Nisan 2025",photo:null,tags:["mutluluk","günlük"],likes:0,comments:[]}
+  ],
+  writings:[
+    {id:10,title:"Yalnızlık Üzerine Küçük Notlar",excerpt:"Yalnız olmak ile yalnız hissetmek arasındaki o ince çizgi hakkında...",body:"Yalnız olmak ile yalnız hissetmek arasında kocaman bir fark var. Bunu fark etmem yıllarımı aldı.\n\nSaatler boyunca evimde oturabilir, kimseyle konuşmadan geçirebilirim günü; ama içimde bir doluluk olur ki, yalnız olduğumu unuturum.\n\nOysa kalabalık bir odada, seslerin içinde kaybolmuş gibi hissedebilirsiniz kendinizi. İşte o zaman yalnızlık gerçekten acıtıyor.",date:"8 Şubat 2025",cover:null,gallery:[],tags:["deneme","düşünce"],likes:0,comments:[]},
+    {id:11,title:"Sabah Ritüelleri",excerpt:"Her sabah tekrarlanan küçük alışkanlıkların hayatımıza kattıkları...",body:"Kahve koymadan önce mutfak penceresini açarım. Bu bir alışkanlık değil artık—bir ritüel.\n\nPencerenin önünde durup sokağın uyanışını izlemek, arabaların geçişini, fırının açılmasını... Bunlar küçük şeyler ama günü bu küçük şeyler başlatıyor.",date:"1 Mart 2025",cover:null,gallery:[],tags:["günlük","yaşam"],likes:0,comments:[]}
+  ],
+  travel:[
+    {id:20,place:"Kapadokya",title:"Taşın İçinde Uyumak",emoji:"🏔️",body:"Mağara odamın penceresinden baktığımda, peribacaları sabah sisinde kayboluyordu. İlk kez bir yerin bu kadar gerçek dışı görünmesi beni şaşırtmadı—bekliyordum bunu. Ama o sisi, o sessizliği beklemiyordum.\n\nKapadokya sessizliğiyle büyülüyor insanı. Dar sokaklarda yalnız hissediyorsunuz.",date:"Kasım 2024",cover:null,gallery:[],likes:0,comments:[]},
+    {id:21,place:"Bozcaada",title:"Rüzgarda Asma Yaprakları",emoji:"🌊",body:"Ada zamanı farklı işliyor. Saatinize baktığınızda anlamsız geliyor rakamlar—güneş ne zaman batıyor, ne zaman doğuyor, buna göre yaşıyorsunuz.\n\nBozcaada'da üzüm bahçelerinin arasında yürümek, denizin sesini duymak... Burayı sevdim.",date:"Eylül 2024",cover:null,gallery:[],likes:0,comments:[]}
+  ],
+  about:{name:"Derya",subtitle:"Yazar · Gezgin · Şair",bio:"Merhaba! Ben Derya. Kelimeler ve yollar arasında yaşarım. Bu köşede kaleme aldıklarımı, gezdiğim yerleri ve aklımdan geçenleri sizinle paylaşıyorum.",photo:null,socialLinks:[],favs:["📖 · Siddhartha","🎵 · Post-rock müzik","☕ · Sabah kahvesi","🌿 · Doğa yürüyüşleri"]},
+  settings:{motto:"Kelimeler, hafızanın en güzel evi.",visitors:0,theme:"light"},
+  likedPosts: []
+};
+
+let data = loadData() || JSON.parse(JSON.stringify(defaultData));
+// ensure likedPosts exists
+if (!data.likedPosts) data.likedPosts = [];
+// update visitor count
+data.settings.visitors = (data.settings.visitors || 0) + 1;
+saveData();
+
+let currentSection='home', lastSection='home', currentPost=null;
+
+// ===== THEME =====
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('theme-btn').textContent = t==='dark' ? '☀️' : '🌙';
+}
+applyTheme(data.settings.theme || 'light');
+
+function toggleTheme() {
+  data.settings.theme = data.settings.theme==='dark' ? 'light' : 'dark';
+  applyTheme(data.settings.theme); saveData();
+}
+
+// ===== MOBILE =====
+function toggleMobile() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobile() { document.getElementById('mobile-menu').classList.remove('open'); }
+
+// ===== NAV =====
+function showSection(name) {
+  if (name!=='post') lastSection=name;
+  currentSection=name;
+  document.querySelectorAll('section,#section-home').forEach(s=>{s.style.display='none';s.classList.remove('active');});
+  const el=document.getElementById('section-'+name);
+  if(el){el.style.display='block';el.classList.add('active');}
+  document.querySelectorAll('.nav-links a,.mobile-menu a').forEach(a=>a.classList.remove('active'));
+  ['nav-','mnav-'].forEach(p=>{const n=document.getElementById(p+name);if(n)n.classList.add('active');});
+  if(name==='home'){updateHero();}
+  if(name==='poems'){renderPoems();}
+  if(name==='writings'){renderWritings();}
+  if(name==='travel'){renderTravel();}
+  if(name==='about'){renderAbout();}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goBack(){showSection(lastSection);}
+
+// ===== HERO =====
+function updateHero() {
+  document.getElementById('hero-motto-el').textContent = '"' + (data.settings.motto||'Kelimeler, hafızanın en güzel evi.') + '"';
+  document.getElementById('visitor-count-el').textContent = data.settings.visitors + ' ziyaretçi';
+}
+
+// ===== READ TIME =====
+function readTime(text) {
+  const words = text.split(/\s+/).length;
+  return Math.max(1, Math.round(words/200)) + ' dk okuma';
+}
+
+// ===== TAGS =====
+function renderTagBtns(containerId, tags, filterFn) {
+  const el = document.getElementById(containerId);
+  if(!tags.length){el.innerHTML='';return;}
+  el.innerHTML = ['Tümü',...tags].map(t=>`<button class="tag-btn${t==='Tümü'?' active':''}" onclick="filterByTag(this,'${t}','${containerId}',${filterFn.name})">${t}</button>`).join('');
+}
+
+function filterByTag(btn,tag,containerId,fn) {
+  document.querySelectorAll('#'+containerId+' .tag-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  fn(tag==='Tümü'?'':tag);
+}
+
+function getAllTags(items) {
+  const s=new Set(); items.forEach(i=>(i.tags||[]).forEach(t=>s.add(t))); return [...s];
+}
+
+// ===== RENDER POEMS =====
+let poemFilter='', poemTagFilter='';
+function renderPoems(filter=poemFilter, tagF=poemTagFilter) {
+  poemFilter=filter; poemTagFilter=tagF;
+  const g=document.getElementById('poems-grid');
+  let items=data.poems;
+  if(filter) items=items.filter(p=>p.title.toLowerCase().includes(filter.toLowerCase())||p.body.toLowerCase().includes(filter.toLowerCase()));
+  if(tagF) items=items.filter(p=>(p.tags||[]).includes(tagF));
+  renderTagBtns('poem-tags',getAllTags(data.poems),filterPoems);
+  if(!items.length){g.innerHTML='<div class="empty-state"><div class="icon">✦</div><p>Bulunamadı.</p></div>';return;}
+  g.innerHTML=items.map(p=>`
+    <div class="poem-card" onclick="openPost('poem',${p.id})">
+      ${p.photo?`<img class="poem-card-photo" src="${p.photo}" alt="${p.title}">`:''}
+      <div class="poem-card-inner">
+        <div class="poem-title">${p.title}</div>
+        <div class="poem-body">${truncPoem(p.body)}</div>
+        <div class="poem-footer">
+          <span class="poem-date">${p.date}</span>
+          <button class="card-likes${(data.likedPosts||[]).includes('poem-'+p.id)?' liked':''}" onclick="event.stopPropagation();quickLike('poem',${p.id},this)">❤ ${p.likes||0}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function filterPoems(v){renderPoems(typeof v==='string'&&v.length>2?'':poemFilter, typeof v==='string'&&v.length<=2?v:poemTagFilter);}
+document.addEventListener('DOMContentLoaded',()=>{});
+
+// ===== RENDER WRITINGS =====
+let writingFilter='', writingTagFilter='';
+function renderWritings(filter=writingFilter, tagF=writingTagFilter) {
+  writingFilter=filter; writingTagFilter=tagF;
+  const g=document.getElementById('writings-grid');
+  let items=data.writings;
+  if(filter) items=items.filter(w=>w.title.toLowerCase().includes(filter.toLowerCase())||w.body.toLowerCase().includes(filter.toLowerCase()));
+  if(tagF) items=items.filter(w=>(w.tags||[]).includes(tagF));
+  renderTagBtns('writing-tags',getAllTags(data.writings),filterWritings);
+  if(!items.length){g.innerHTML='<div class="empty-state"><div class="icon">✦</div><p>Bulunamadı.</p></div>';return;}
+  g.innerHTML=items.map(w=>`
+    <div class="card" onclick="openPost('writing',${w.id})">
+      ${w.cover?`<img class="card-photo" src="${w.cover}" alt="${w.title}">`:''}
+      <div class="card-inner">
+        <div class="card-category">Yazı${(w.tags||[]).length?' · '+w.tags.join(', '):''}</div>
+        <div class="card-title">${w.title}</div>
+        <div class="card-excerpt">${w.excerpt}</div>
+        <div class="card-footer">
+          <span class="card-date">${w.date}</span>
+          <span class="read-badge">${readTime(w.body)}</span>
+          <button class="card-likes${(data.likedPosts||[]).includes('writing-'+w.id)?' liked':''}" onclick="event.stopPropagation();quickLike('writing',${w.id},this)">❤ ${w.likes||0}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function filterWritings(v){renderWritings(typeof v==='string'&&v.length>2?'':writingFilter,typeof v==='string'&&v.length<=2?v:writingTagFilter);}
+
+// ===== RENDER TRAVEL =====
+let travelFilter='';
+function renderTravel(filter=travelFilter) {
+  travelFilter=filter;
+  const g=document.getElementById('travel-grid');
+  let items=data.travel;
+  if(filter) items=items.filter(t=>t.title.toLowerCase().includes(filter.toLowerCase())||t.place.toLowerCase().includes(filter.toLowerCase()));
+  if(!items.length){g.innerHTML='<div class="empty-state"><div class="icon">✦</div><p>Bulunamadı.</p></div>';return;}
+  g.innerHTML=items.map(t=>`
+    <div class="travel-card" onclick="openPost('travel',${t.id})">
+      ${t.cover?`<img class="travel-cover-img" src="${t.cover}" alt="${t.title}">`:`<div class="travel-cover-placeholder">${t.emoji||'🌍'}</div>`}
+      <div class="travel-card-body">
+        <div class="travel-card-location">${t.place}</div>
+        <div class="travel-card-title">${t.title}</div>
+        <div class="travel-card-text">${t.body.substring(0,100)}…</div>
+        <div class="travel-card-footer">
+          <span class="travel-card-date">${t.date}</span>
+          <button class="card-likes${(data.likedPosts||[]).includes('travel-'+t.id)?' liked':''}" onclick="event.stopPropagation();quickLike('travel',${t.id},this)">❤ ${t.likes||0}</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function filterTravel(v){renderTravel(v);}
+
+// ===== SEARCH INPUTS =====
+document.querySelectorAll('.search-bar').forEach(sb=>{
+  sb.addEventListener('input',function(){
+    const section=this.closest('section').id.replace('section-','');
+    if(section==='poems')renderPoems(this.value,'');
+    if(section==='writings')renderWritings(this.value,'');
+    if(section==='travel')renderTravel(this.value);
+  });
+});
+
+// ===== RENDER ABOUT =====
+function renderAbout() {
+  document.getElementById('about-name').textContent=data.about.name;
+  document.getElementById('about-subtitle').textContent=data.about.subtitle;
+  document.getElementById('about-bio').textContent=data.about.bio;
+  const img=document.getElementById('about-avatar-img');
+  const wrap=document.getElementById('about-avatar-wrap');
+  if(data.about.photo){wrap.innerHTML='';const i=document.createElement('img');i.src=data.about.photo;i.alt='';i.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;';wrap.appendChild(i);}
+  // social links
+  const linksEl=document.getElementById('about-links-el');
+  linksEl.innerHTML=(data.about.socialLinks||[]).map(l=>`<a class="about-link" href="${l.url}" target="_blank">${l.icon} ${l.name}</a>`).join('');
+  // favs
+  const favsEl=document.getElementById('favs-grid');
+  const section=document.getElementById('about-favs-section');
+  if((data.about.favs||[]).length){
+    section.style.display='block';
+    favsEl.innerHTML=data.about.favs.map(f=>{
+      const parts=f.split('·');
+      return `<div class="fav-item"><div class="fav-emoji">${(parts[0]||'').trim()}</div><div class="fav-label">${(parts[1]||f).trim()}</div></div>`;
+    }).join('');
+  } else { section.style.display='none'; }
+}
+
+function truncPoem(body){const l=body.split('\n').slice(0,4);return l.join('\n')+(body.split('\n').length>4?'\n…':'');}
+
+// ===== POST =====
+function openPost(type,id) {
+  let item,cat,bodyHtml,hero=null,gal=[];
+  if(type==='poem'){item=data.poems.find(p=>p.id===id);cat='Şiir';hero=item.photo;bodyHtml=`<div class="post-poem-body">${item.body}</div>`;}
+  else if(type==='writing'){item=data.writings.find(w=>w.id===id);cat='Yazı';hero=item.cover;gal=item.gallery||[];bodyHtml=`<div class="post-body">${item.body}</div>`;}
+  else{item=data.travel.find(t=>t.id===id);cat=`Seyahat · ${item.place}`;hero=item.cover;gal=item.gallery||[];bodyHtml=`<div class="post-body">${item.body}</div>`;}
+  currentPost={type,id};
+  const h=document.getElementById('post-hero-img');
+  if(hero){h.src=hero;h.style.display='block';}else{h.style.display='none';}
+  // tags
+  const tagsEl=document.getElementById('post-tags-el');
+  tagsEl.innerHTML=(item.tags||[]).map(t=>`<span class="post-tag">${t}</span>`).join('');
+  document.getElementById('post-cat').textContent=cat;
+  document.getElementById('post-title').textContent=item.title;
+  document.getElementById('post-meta').innerHTML=`<span>${item.date}</span>${type!=='poem'?`<span>${readTime(item.body)}</span>`:''}`;
+  document.getElementById('post-body').innerHTML=bodyHtml;
+  const ge=document.getElementById('post-gallery');
+  ge.innerHTML=gal.map(src=>`<img src="${src}" alt="" onclick="openLB('${src}')">`).join('');
+  // likes
+  const liked=(data.likedPosts||[]).includes(type+'-'+id);
+  const lb=document.getElementById('like-btn');
+  lb.className='like-btn'+(liked?' liked':'');
+  lb.innerHTML=`<span class="heart">${liked?'❤️':'🤍'}</span> <span id="like-count">${item.likes||0}</span> Beğeni`;
+  // comments
+  renderComments(item.comments||[]);
+  showSection('post');
+}
+
+// ===== LIKES =====
+function toggleLike() {
+  if(!currentPost)return;
+  const {type,id}=currentPost;
+  const key=type+'-'+id;
+  if(!data.likedPosts)data.likedPosts=[];
+  const items=type==='poem'?data.poems:type==='writing'?data.writings:data.travel;
+  const item=items.find(i=>i.id===id);
+  if(!item)return;
+  if(data.likedPosts.includes(key)){
+    data.likedPosts=data.likedPosts.filter(k=>k!==key);
+    item.likes=Math.max(0,(item.likes||0)-1);
+  } else {
+    data.likedPosts.push(key);
+    item.likes=(item.likes||0)+1;
+  }
+  saveData();
+  const liked=data.likedPosts.includes(key);
+  const lb=document.getElementById('like-btn');
+  lb.className='like-btn'+(liked?' liked':'');
+  lb.innerHTML=`<span class="heart">${liked?'❤️':'🤍'}</span> <span id="like-count">${item.likes}</span> Beğeni`;
+}
+
+function quickLike(type,id,btn) {
+  const key=type+'-'+id;
+  if(!data.likedPosts)data.likedPosts=[];
+  const items=type==='poem'?data.poems:type==='writing'?data.writings:data.travel;
+  const item=items.find(i=>i.id===id);
+  if(!item)return;
+  if(data.likedPosts.includes(key)){
+    data.likedPosts=data.likedPosts.filter(k=>k!==key);
+    item.likes=Math.max(0,(item.likes||0)-1);
+    btn.classList.remove('liked');
+  } else {
+    data.likedPosts.push(key);
+    item.likes=(item.likes||0)+1;
+    btn.classList.add('liked');
+  }
+  btn.innerHTML='❤ '+(item.likes||0);
+  saveData();
+}
+
+// ===== COMMENTS =====
+function renderComments(comments) {
+  const el=document.getElementById('comment-list');
+  if(!comments||!comments.length){el.innerHTML='<div style="color:#bbb;font-size:0.85rem;padding:0.5rem 0;">Henüz yorum yok. İlk yorumu sen yaz! ✦</div>';return;}
+  el.innerHTML=comments.map(c=>`
+    <div class="comment-item">
+      <div class="comment-author">${c.name}<span class="comment-date">${c.date}</span></div>
+      <div class="comment-text">${c.text}</div>
+    </div>`).join('');
+}
+
+function addComment() {
+  const name=document.getElementById('comment-name').value.trim();
+  const text=document.getElementById('comment-text').value.trim();
+  if(!name||!text){showNotif('İsim ve yorum gerekli!');return;}
+  if(!currentPost)return;
+  const {type,id}=currentPost;
+  const items=type==='poem'?data.poems:type==='writing'?data.writings:data.travel;
+  const item=items.find(i=>i.id===id);
+  if(!item)return;
+  if(!item.comments)item.comments=[];
+  const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  item.comments.push({name,text,date});
+  saveData();
+  renderComments(item.comments);
+  document.getElementById('comment-name').value='';
+  document.getElementById('comment-text').value='';
+  showNotif('Yorum eklendi! ✦');
+}
+
+// ===== LIGHTBOX =====
+function openLB(src){document.getElementById('lightbox-img').src=src;document.getElementById('lightbox').classList.add('open');}
+function closeLB(){document.getElementById('lightbox').classList.remove('open');}
+document.getElementById('lightbox').addEventListener('click',closeLB);
+
+// ===== TEMP PHOTOS =====
+const tmp={poem:null,wcov:null,wgal:[],tcov:null,tgal:[],prof:null};
+function toB64(f){return new Promise(r=>{const fr=new FileReader();fr.onload=e=>r(e.target.result);fr.readAsDataURL(f);});}
+async function handleSingle(e,key){const f=e.target.files[0];if(!f)return;tmp[key]=await toB64(f);document.getElementById(key+'-prev').innerHTML=`<div class="preview-item"><img src="${tmp[key]}" alt=""><button class="preview-remove" onclick="rmS('${key}')">×</button></div>`;}
+function rmS(k){tmp[k]=null;document.getElementById(k+'-prev').innerHTML='';}
+async function handleMulti(e,key){for(const f of Array.from(e.target.files)){tmp[key].push(await toB64(f));}rMP(key);}
+function rMP(k){document.getElementById(k+'-prev').innerHTML=tmp[k].map((s,i)=>`<div class="preview-item"><img src="${s}" alt=""><button class="preview-remove" onclick="rmM('${k}',${i})">×</button></div>`).join('');}
+function rmM(k,i){tmp[k].splice(i,1);rMP(k);}
+
+// ===== ADMIN =====
+function openAdmin(){document.getElementById('admin-panel').classList.add('open');}
+function closeAdmin(){document.getElementById('admin-panel').classList.remove('open');}
+function checkPass(){
+  if(document.getElementById('admin-pass').value==='Derya3772'){
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-content').style.display='block';
+    renderLists();loadAboutForm();loadSettingsForm();
+  }else showNotif('Yanlış şifre!');
+}
+function switchTab(e,name){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-form').forEach(f=>f.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('form-'+name).classList.add('active');
+}
+
+function addPoem(){
+  const title=document.getElementById('poem-title').value.trim();
+  const body=document.getElementById('poem-body').value.trim();
+  const tags=document.getElementById('poem-tags-input').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!title||!body){showNotif('Başlık ve şiir gerekli!');return;}
+  const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  data.poems.unshift({id:Date.now(),title,body,date,photo:tmp.poem,tags,likes:0,comments:[]});
+  document.getElementById('poem-title').value='';document.getElementById('poem-body').value='';document.getElementById('poem-tags-input').value='';
+  tmp.poem=null;document.getElementById('poem-prev').innerHTML='';
+  saveData();renderLists();showNotif('Şiir eklendi! ✦');
+}
+
+function addWriting(){
+  const title=document.getElementById('writing-title').value.trim();
+  const excerpt=document.getElementById('writing-excerpt').value.trim();
+  const body=document.getElementById('writing-body').value.trim();
+  const tags=document.getElementById('writing-tags-input').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!title||!body){showNotif('Başlık ve yazı gerekli!');return;}
+  const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  data.writings.unshift({id:Date.now(),title,body,date,excerpt:excerpt||body.substring(0,80)+'...',cover:tmp.wcov,gallery:[...tmp.wgal],tags,likes:0,comments:[]});
+  ['writing-title','writing-excerpt','writing-body','writing-tags-input'].forEach(id=>document.getElementById(id).value='');
+  tmp.wcov=null;tmp.wgal=[];document.getElementById('wcov-prev').innerHTML='';document.getElementById('wgal-prev').innerHTML='';
+  saveData();renderLists();showNotif('Yazı eklendi! ✦');
+}
+
+function addTravel(){
+  const place=document.getElementById('travel-place').value.trim();
+  const title=document.getElementById('travel-title').value.trim();
+  const emoji=document.getElementById('travel-emoji').value.trim()||'🌍';
+  const body=document.getElementById('travel-body').value.trim();
+  if(!place||!title||!body){showNotif('Yer, başlık ve yazı gerekli!');return;}
+  const date=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  data.travel.unshift({id:Date.now(),place,title,emoji,body,date,cover:tmp.tcov,gallery:[...tmp.tgal],likes:0,comments:[]});
+  ['travel-place','travel-title','travel-emoji','travel-body'].forEach(id=>document.getElementById(id).value='');
+  tmp.tcov=null;tmp.tgal=[];document.getElementById('tcov-prev').innerHTML='';document.getElementById('tgal-prev').innerHTML='';
+  saveData();renderLists();showNotif('Seyahat yazısı eklendi! ✦');
+}
+
+// ===== SOCIAL LINKS ADMIN =====
+let socialRows=[];
+function loadAboutForm(){
+  document.getElementById('about-name-input').value=data.about.name;
+  document.getElementById('about-subtitle-input').value=data.about.subtitle;
+  document.getElementById('about-bio-input').value=data.about.bio;
+  document.getElementById('favs-input').value=(data.about.favs||[]).join('\n');
+  socialRows=[...(data.about.socialLinks||[])];
+  renderSocialRows();
+}
+
+function renderSocialRows(){
+  const c=document.getElementById('social-links-admin');
+  c.innerHTML=socialRows.map((l,i)=>`
+    <div class="about-link-row">
+      <select onchange="socialRows[${i}].icon=this.value">
+        ${['🌐','📸','🐦','💼','🎵','📧','🔗'].map(ic=>`<option${l.icon===ic?' selected':''}>${ic}</option>`).join('')}
+      </select>
+      <input type="text" value="${l.name}" placeholder="Platform adı" onchange="socialRows[${i}].name=this.value">
+      <input type="text" value="${l.url}" placeholder="https://..." onchange="socialRows[${i}].url=this.value">
+      <button style="background:none;border:none;color:var(--rose);font-size:1.1rem;" onclick="socialRows.splice(${i},1);renderSocialRows()">×</button>
+    </div>`).join('');
+}
+function addSocialRow(){socialRows.push({icon:'🌐',name:'',url:''});renderSocialRows();}
+
+function saveAbout(){
+  data.about.name=document.getElementById('about-name-input').value.trim()||data.about.name;
+  data.about.subtitle=document.getElementById('about-subtitle-input').value.trim()||data.about.subtitle;
+  data.about.bio=document.getElementById('about-bio-input').value.trim()||data.about.bio;
+  data.about.socialLinks=socialRows.filter(l=>l.name&&l.url);
+  data.about.favs=document.getElementById('favs-input').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(tmp.prof)data.about.photo=tmp.prof;
+  saveData();showNotif('Profil güncellendi! ✦');
+}
+
+function loadSettingsForm(){
+  document.getElementById('settings-motto').value=data.settings.motto||'';
+}
+function saveSettings(){
+  data.settings.motto=document.getElementById('settings-motto').value.trim()||data.settings.motto;
+  saveData();showNotif('Ayarlar kaydedildi! ✦');
+}
+
+function renderLists(){
+  document.getElementById('poem-list').innerHTML=data.poems.map(p=>`<div class="admin-item"><span class="admin-item-title">${p.photo?'🖼 ':''}${p.title}</span><span class="admin-item-date">${p.date}</span><button class="admin-item-del" onclick="del('poems',${p.id})">×</button></div>`).join('')||'<div style="color:#bbb;font-size:0.85rem;padding:0.5rem 0;">Henüz şiir yok.</div>';
+  document.getElementById('writing-list').innerHTML=data.writings.map(w=>`<div class="admin-item"><span class="admin-item-title">${w.cover?'🖼 ':''}${w.title}</span><span class="admin-item-date">${w.date}</span><button class="admin-item-del" onclick="del('writings',${w.id})">×</button></div>`).join('')||'<div style="color:#bbb;font-size:0.85rem;padding:0.5rem 0;">Henüz yazı yok.</div>';
+  document.getElementById('travel-list').innerHTML=data.travel.map(t=>`<div class="admin-item"><span class="admin-item-title">${t.emoji} ${t.title}</span><span class="admin-item-date">${t.place}</span><button class="admin-item-del" onclick="del('travel',${t.id})">×</button></div>`).join('')||'<div style="color:#bbb;font-size:0.85rem;padding:0.5rem 0;">Henüz yazı yok.</div>';
+}
+function del(type,id){data[type]=data[type].filter(i=>i.id!==id);saveData();renderLists();showNotif('Silindi.');}
+
+function showNotif(msg){const n=document.getElementById('notif');n.textContent=msg;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2500);}
+
+// ===== INIT =====
+document.getElementById('section-home').style.display='flex';
+['poems','writings','travel','about','post'].forEach(s=>document.getElementById('section-'+s).style.display='none');
+updateHero();
+</script>
+</body>
+</html>
